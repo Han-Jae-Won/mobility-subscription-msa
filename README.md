@@ -129,7 +129,7 @@ scripts/publish-event.sh PaymentFailed <SID>
 4. `ProjectionEventListener`가 이벤트를 받아 `subscription_views`(조회 모델)를 갱신하고 Redis 캐시를 비움
 5. 결제, 차량 이벤트는 `SagaEventListener` → `SubscriptionSagaUseCase`로 들어와 상태를 진행. `processed_events`로 중복 수신을 무시 (멱등 소비자)
 
-테스트: `./gradlew test` (전체 22개). 구독 서비스는 (도메인 단위 테스트, 메모리 가짜 포트를 쓴 유스케이스 테스트, ArchUnit 의존 방향 테스트)
+테스트: `./gradlew test` (전체 22개: 도메인 단위 테스트, 메모리 가짜 포트를 쓴 유스케이스 테스트, 서비스별 ArchUnit 의존 방향 테스트)
 
 종료: `docker compose down` (데이터까지 지우려면 `docker compose down -v`)
 
