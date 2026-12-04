@@ -1,0 +1,12 @@
+// 데모용 이벤트 모니터: Kafka 이벤트를 실시간으로 보여주고 시나리오를 실행한다 (도메인 서비스가 아님)
+apply plugin: 'org.springframework.boot'
+jar { enabled = false }
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-kafka'
+    implementation 'org.springframework.boot:spring-boot-starter-restclient'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
