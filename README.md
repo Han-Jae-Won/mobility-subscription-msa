@@ -54,19 +54,21 @@ cd prj
 docker compose up -d --build
 ```
 
-처음 빌드는 의존성 다운로드 때문에 몇 분 걸립니다. 모두 뜨면 확인합니다.
+처음 빌드는 의존성 다운로드 때문에 몇 분 걸립니다.
+
+> Windows에서는 `localhost` 대신 `127.0.0.1`을 쓰세요. `localhost`가 IPv6(`::1`)로 연결되면 Docker Desktop의 포트 전달에서 응답 없이 멈추는 경우가 있습니다. 모두 뜨면 확인합니다.
 
 | 확인할 것 | 주소 |
 | --- | --- |
-| Eureka 대시보드 (서비스 5개 등록) | http://localhost:8761 |
-| 게이트웨이 경유 플랜 목록 | http://localhost:8080/api/plans |
-| Kafka UI | http://localhost:8090 |
-| 구독 서비스 Swagger | http://localhost:8081/swagger-ui.html |
+| Eureka 대시보드 (서비스 5개 등록) | http://127.0.0.1:8761 |
+| 게이트웨이 경유 플랜 목록 | http://127.0.0.1:8080/api/plans |
+| Kafka UI | http://127.0.0.1:8090 |
+| 구독 서비스 Swagger | http://127.0.0.1:8081/swagger-ui.html |
 
 ```powershell
-curl http://localhost:8080/api/plans
-curl http://localhost:8080/api/vehicles
-curl http://localhost:8080/api/member/status
+curl http://127.0.0.1:8080/api/plans
+curl http://127.0.0.1:8080/api/vehicles
+curl http://127.0.0.1:8080/api/member/status
 ```
 
 ## 면접 데모 (4단계): Saga 시나리오 3가지
@@ -104,18 +106,18 @@ Saga 참여 서비스별 역할
 ```bash
 # 1. 구독 신청 (202, 비동기)
 curl -s -H 'X-Member-Id: member-1' -H 'Content-Type: application/json' \
-     -d '{"planId":"PLAN-SUV","months":6}' localhost:8080/api/subscriptions
+     -d '{"planId":"PLAN-SUV","months":6}' 127.0.0.1:8080/api/subscriptions
 # → {"subscriptionId":"<SID>","status":"REQUESTED"}
 
 # 2. 조회 두 번: 첫 번째 X-Cache: MISS(MongoDB 조회 모델), 두 번째 HIT(Redis)
-curl -i localhost:8080/api/subscriptions/<SID>
+curl -i 127.0.0.1:8080/api/subscriptions/<SID>
 
 # 3. 결제 완료, 차량 배정 이벤트 → ACTIVE, 이용 기간 시작
 scripts/publish-event.sh PaymentCompleted <SID>
 scripts/publish-event.sh VehicleAssigned <SID>
 
 # 4. 해지 (본인만 가능, 다른 X-Member-Id는 409)
-curl -X POST -H 'X-Member-Id: member-1' localhost:8080/api/subscriptions/<SID>/terminate
+curl -X POST -H 'X-Member-Id: member-1' 127.0.0.1:8080/api/subscriptions/<SID>/terminate
 
 # 보상 흐름: 결제 실패 → CANCELLED
 scripts/publish-event.sh PaymentFailed <SID>

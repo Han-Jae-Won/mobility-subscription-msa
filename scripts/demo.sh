@@ -2,7 +2,7 @@
 # 면접 데모: 구독 Saga 시나리오 3가지를 게이트웨이(8080)로 실행한다.
 # 사용: docker compose up -d --build 후 scripts/demo.sh  (Windows는 Git Bash)
 set -euo pipefail
-GW=${GW:-http://localhost:8080}
+GW=${GW:-http://127.0.0.1:8080}
 MEMBER=${MEMBER:-demo-$RANDOM}
 
 subscribe() {  # $1=planId $2=months → subscriptionId
