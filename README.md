@@ -55,7 +55,15 @@ cd prj
 docker compose up -d --build
 ```
 
-처음 빌드는 의존성 다운로드 때문에 몇 분 걸립니다.
+처음 빌드는 의존성 다운로드 때문에 몇 분 걸립니다. 이미지 7개가 Gradle 빌드 한 번의 결과를 나눠 쓰고, 의존성은 Docker 빌드 캐시에 남아서 다음 빌드부터는 다시 받지 않습니다.
+
+빌드 시간을 줄이는 방법
+
+| 상황 | 명령 |
+| --- | --- |
+| 코드가 바뀌지 않았을 때 (다시 띄우기만) | `docker compose up -d` (빌드 없음) |
+| 서비스 하나만 고쳤을 때 | `docker compose up -d --build event-monitor` |
+| 코드를 받은 뒤 전체 반영 | `docker compose up -d --build` |
 
 > Windows에서는 `localhost` 대신 `127.0.0.1`을 쓰세요. `localhost`가 IPv6(`::1`)로 연결되면 Docker Desktop의 포트 전달에서 응답 없이 멈추는 경우가 있습니다. 모두 뜨면 확인합니다.
 
