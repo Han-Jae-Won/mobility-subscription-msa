@@ -1,3 +1,4 @@
 // 결제 승인, 실패, 환불 (가짜 PG)
 dependencies {
+    testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
 }

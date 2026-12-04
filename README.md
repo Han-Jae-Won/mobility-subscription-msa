@@ -65,14 +65,41 @@ docker compose up -d --build
 
 ```powershell
 curl http://localhost:8080/api/plans
-curl http://localhost:8080/api/payment/status
-curl http://localhost:8080/api/vehicle/status
+curl http://localhost:8080/api/vehicles
 curl http://localhost:8080/api/member/status
 ```
 
-## 구독 서비스 데모 (3단계)
+## 면접 데모 (4단계): Saga 시나리오 3가지
 
-결제, 차량 서비스가 붙기 전까지는 `scripts/publish-event.sh`로 두 서비스의 이벤트를 흉내 냅니다 (Windows는 Git Bash에서 실행).
+```bash
+docker compose up -d --build
+scripts/demo.sh        # Windows는 Git Bash에서 실행
+```
+
+| 시나리오 | 입력 | 결과 |
+| --- | --- | --- |
+| 1. 정상 흐름 | 전기차 3개월 (237만 원) | 결제 승인 → 아이오닉 5 배정 → ACTIVE → 해지 시 TERMINATED, 차량 반납 |
+| 2. 결제 실패 보상 | 중형 SUV 12개월 (1,068만 원) | 가짜 PG 한도(1,000만 원) 초과 → PaymentFailed → CANCELLED |
+| 3. 차량 부족 보상 | 중형 SUV 3개월 두 건 연달아 | 한 건 ACTIVE, 다른 한 건은 결제 후 VehicleAssignmentFailed → CANCELLED + 결제 REFUNDED |
+
+마지막으로 캐시 동작(조회 모델이 바뀌면 캐시가 비워지고 MISS → HIT)과 차량 현황을 보여줍니다. 여러 번 실행해도 같은 결과가 나옵니다.
+
+Saga 참여 서비스별 역할
+
+| 서비스 | 받는 이벤트 | 하는 일 | 내는 이벤트 |
+| --- | --- | --- | --- |
+| 결제 | SubscriptionRequested | 가짜 PG로 승인/거절 | PaymentCompleted / PaymentFailed |
+| 결제 | VehicleAssignmentFailed | 환불 (보상) | PaymentRefunded |
+| 차량 | SubscriptionRequested | 배정할 차종 등급 기억 | - |
+| 차량 | PaymentCompleted | Redis 락 + @Version으로 차량 배정 | VehicleAssigned / VehicleAssignmentFailed |
+| 차량 | SubscriptionTerminated | 차량 반납 | - |
+| 구독 | Payment*, Vehicle* | 애그리거트 상태 진행, 실패 시 취소 | Subscription* |
+
+데모 데이터: 차량 6대 (소형 3, 전기차 2, SUV 1). 차량 서비스가 처음 뜰 때 자동으로 넣습니다.
+
+## 구독 서비스 단독 데모 (3단계)
+
+`scripts/publish-event.sh`로 결제, 차량 이벤트를 직접 넣어 구독 서비스만 따로 보여줄 수도 있습니다. 4단계 이후에는 결제, 차량 서비스가 같은 이벤트를 자동으로 내므로, 직접 넣을 때는 두 서비스를 멈추고(`docker compose stop payment-service vehicle-service`) 실행하세요.
 
 ```bash
 # 1. 구독 신청 (202, 비동기)
@@ -102,7 +129,7 @@ scripts/publish-event.sh PaymentFailed <SID>
 4. `ProjectionEventListener`가 이벤트를 받아 `subscription_views`(조회 모델)를 갱신하고 Redis 캐시를 비움
 5. 결제, 차량 이벤트는 `SagaEventListener` → `SubscriptionSagaUseCase`로 들어와 상태를 진행. `processed_events`로 중복 수신을 무시 (멱등 소비자)
 
-테스트: `./gradlew :subscription-service:test` (도메인 단위 테스트, 메모리 가짜 포트를 쓴 유스케이스 테스트, ArchUnit 의존 방향 테스트)
+테스트: `./gradlew test` (전체 22개). 구독 서비스는 (도메인 단위 테스트, 메모리 가짜 포트를 쓴 유스케이스 테스트, ArchUnit 의존 방향 테스트)
 
 종료: `docker compose down` (데이터까지 지우려면 `docker compose down -v`)
 
@@ -120,4 +147,4 @@ docker compose up -d mongodb redis kafka discovery-server
 - [x] 1단계: 도메인, 아키텍처 설계
 - [x] 2단계: 멀티모듈 골격, Docker Compose 인프라
 - [x] 3단계: 구독 서비스 (DDD 애그리거트, CQRS, Outbox, Redis 캐시)
-- [ ] 4단계: 결제, 차량 서비스 연동 (Saga), 데모 시나리오
+- [x] 4단계: 결제, 차량 서비스 연동 (Saga), 데모 시나리오
