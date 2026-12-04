@@ -142,5 +142,20 @@ services:
       <<: *service-env
       MONGO_URI: mongodb://mongodb:27017/member_db?directConnection=true
 
+  # ---------- 데모 도구 ----------
+  event-monitor:
+    build:
+      context: .
+      args: { MODULE: event-monitor }
+    ports: ["8085:8085"]
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      GATEWAY_URL: http://api-gateway:8080
+    depends_on:
+      kafka:
+        condition: service_healthy
+      api-gateway:
+        condition: service_started
+
 volumes:
   mongo-data:

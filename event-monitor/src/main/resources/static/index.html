@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차량 구독 이벤트 흐름 모니터</title>
+<link rel="stylesheet" href="monitor.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="title">
+    <h1>차량 구독 이벤트 흐름 모니터</h1>
+    <span class="sub">Kafka 토픽 3개(subscription · payment · vehicle .events)를 실시간으로 봅니다</span>
+  </div>
+  <div class="legend">
+    <span class="chip-sample svc-subscription">구독 서비스</span>
+    <span class="chip-sample svc-payment">결제 서비스</span>
+    <span class="chip-sample svc-vehicle">차량 서비스</span>
+    <span class="chip-sample compensation">보상 / 실패</span>
+    <span id="conn" class="conn off">연결 중</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <section class="panel">
+      <h2>시나리오 시뮬레이터</h2>
+      <button class="scenario" data-scenario="happy">
+        <b>1. 정상 흐름</b>
+        <span>전기차 3개월 (237만 원) → 결제 승인 → 차량 배정 → ACTIVE</span>
+      </button>
+      <button class="scenario" data-scenario="payment-failure">
+        <b>2. 결제 실패 보상</b>
+        <span>중형 SUV 12개월 (1,068만 원) → 한도 초과 → CANCELLED</span>
+      </button>
+      <button class="scenario" data-scenario="vehicle-shortage">
+        <b>3. 차량 부족 보상</b>
+        <span>SUV 두 건 동시 신청 → 한 건은 배정 실패 → 취소 + 환불</span>
+      </button>
+      <p class="hint">ACTIVE 구독은 카드의 <b>해지</b> 버튼으로 해지할 수 있습니다. 해지하면 차량이 반납됩니다.</p>
+    </section>
+
+    <section class="panel">
+      <h2>직접 신청</h2>
+      <form id="custom">
+        <label>플랜 <select name="planId" id="plan"></select></label>
+        <label>개월 수 <input name="months" type="number" min="1" max="36" value="3"></label>
+        <label>회원 ID <input name="memberId" value="member-1"></label>
+        <button type="submit">구독 신청</button>
+        <div id="custom-result" class="result"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>차량 현황 <small id="vehicle-summary"></small></h2>
+      <ul id="vehicles" class="vehicles"></ul>
+    </section>
+  </aside>
+
+  <main class="main">
+    <section class="flows-head">
+      <h2>구독별 이벤트 흐름</h2>
+      <span class="hint">한 구독의 이벤트가 어느 서비스에서 어떤 순서로 나왔는지 레인으로 보여줍니다. 카드를 누르면 아래 로그가 그 구독만 보입니다.</span>
+      <button id="clear" class="ghost">화면 비우기</button>
+    </section>
+    <div id="flows" class="flows">
+      <div class="empty">왼쪽에서 시나리오를 실행하면 여기에 이벤트 흐름이 나타납니다.</div>
+    </div>
+
+    <section class="log">
+      <div class="log-head">
+        <h2>이벤트 로그</h2>
+        <span id="log-filter" class="filter"></span>
+      </div>
+      <div class="log-body">
+        <table>
+          <thead><tr><th>시각</th><th>토픽</th><th>파티션/오프셋</th><th>이벤트</th><th>구독 ID (메시지 키)</th></tr></thead>
+          <tbody id="log"></tbody>
+        </table>
+        <pre id="payload" class="payload">로그 행을 누르면 이벤트 내용(JSON)이 보입니다.</pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="monitor.js"></script>
+</body>
+</html>
