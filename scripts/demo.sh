@@ -4,6 +4,8 @@
 set -euo pipefail
 GW=${GW:-http://localhost:8080}
 MEMBER=${MEMBER:-demo-$RANDOM}
+# 응답 없는 서비스에서 무한정 멈추지 않도록 모든 요청에 15초 제한을 둔다
+curl() { command curl --max-time 15 "$@"; }
 
 subscribe() {  # $1=planId $2=months → subscriptionId
   local body

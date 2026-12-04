@@ -45,7 +45,7 @@ com.mobility.<service>
 
 ## 실행 방법
 
-필요한 것: Docker Desktop (Windows는 WSL2 백엔드 권장), Git. JDK는 Docker 안에서 빌드하므로 없어도 됩니다.
+필요한 것: Docker Desktop (Windows는 WSL2 백엔드 권장, Docker에 메모리 6GB 이상), Git. 컨테이너 11개가 합쳐서 약 5GB까지 씁니다. JDK는 Docker 안에서 빌드하므로 없어도 됩니다.
 
 ```powershell
 cd D:\

@@ -10,4 +10,6 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 ARG MODULE
 COPY --from=build /workspace/${MODULE}/build/libs/${MODULE}-*.jar app.jar
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
+# 데모 PC 한 대에서 JVM 7개를 같이 띄우므로 힙을 작게 고정한다. 필요하면 compose에서 JAVA_OPTS로 바꾼다.
+ENV JAVA_OPTS="-Xms64m -Xmx256m -XX:MaxMetaspaceSize=192m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
