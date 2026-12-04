@@ -6,8 +6,13 @@ GW=${GW:-http://localhost:8080}
 MEMBER=${MEMBER:-demo-$RANDOM}
 
 subscribe() {  # $1=planId $2=months → subscriptionId
-  curl -sf -H "X-Member-Id: $MEMBER" -H 'Content-Type: application/json' \
-       -d "{\"planId\":\"$1\",\"months\":$2}" "$GW/api/subscriptions" | sed -E 's/.*"subscriptionId":"([^"]+)".*/\1/'
+  local body
+  body=$(curl -s -H "X-Member-Id: $MEMBER" -H 'Content-Type: application/json' \
+       -d "{\"planId\":\"$1\",\"months\":$2}" "$GW/api/subscriptions")
+  case "$body" in
+    *subscriptionId*) echo "$body" | sed -E 's/.*"subscriptionId":"([^"]+)".*/\1/' ;;
+    *) echo "  ! 구독 신청 실패: ${body:-응답 없음}" >&2; exit 1 ;;
+  esac
 }
 status_of() { curl -s "$GW/api/subscriptions/$1" | sed -nE 's/.*"status":"([A-Z]+)".*/\1/p'; }
 wait_for() {   # $1=subscriptionId $2=기대 상태
@@ -16,6 +21,20 @@ wait_for() {   # $1=subscriptionId $2=기대 상태
 }
 show() { curl -s "$GW/api/subscriptions/$1"; echo; }
 title() { printf '\n\033[1m== %s ==\033[0m\n' "$1"; }
+
+title "준비 확인: 게이트웨이와 서비스 3개가 응답할 때까지 기다림 (최대 3분)"
+ready() {
+  curl -sf "$GW/api/plans" >/dev/null && curl -sf "$GW/api/vehicles" >/dev/null \
+    && curl -sf "$GW/api/payments?subscriptionId=ping" >/dev/null
+}
+for i in $(seq 1 36); do
+  ready && break
+  [ "$i" = 36 ] && { echo "  ! 3분이 지나도 준비되지 않았습니다."
+    echo "    docker compose ps 와 docker compose logs --tail 40 <서비스명> 으로 상태를 확인하세요."
+    echo "    게이트웨이 응답: $(curl -s -o /dev/null -w '%{http_code}' "$GW/api/plans")"; exit 1; }
+  printf '.'; sleep 5
+done
+echo " 준비 완료"
 
 title "구독 플랜"
 curl -s "$GW/api/plans"; echo
