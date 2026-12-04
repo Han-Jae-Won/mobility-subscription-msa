@@ -1,0 +1,9 @@
+rootProject.name = 'mobility-subscription-msa'
+
+include 'common-events'
+include 'discovery-server'
+include 'api-gateway'
+include 'subscription-service'
+include 'payment-service'
+include 'vehicle-service'
+include 'member-service'
