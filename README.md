@@ -59,16 +59,50 @@ docker compose up -d --build
 | 확인할 것 | 주소 |
 | --- | --- |
 | Eureka 대시보드 (서비스 5개 등록) | http://localhost:8761 |
-| 게이트웨이 경유 상태 확인 | http://localhost:8080/api/subscription/status |
+| 게이트웨이 경유 플랜 목록 | http://localhost:8080/api/plans |
 | Kafka UI | http://localhost:8090 |
 | 구독 서비스 Swagger | http://localhost:8081/swagger-ui.html |
 
 ```powershell
-curl http://localhost:8080/api/subscription/status
+curl http://localhost:8080/api/plans
 curl http://localhost:8080/api/payment/status
 curl http://localhost:8080/api/vehicle/status
 curl http://localhost:8080/api/member/status
 ```
+
+## 구독 서비스 데모 (3단계)
+
+결제, 차량 서비스가 붙기 전까지는 `scripts/publish-event.sh`로 두 서비스의 이벤트를 흉내 냅니다 (Windows는 Git Bash에서 실행).
+
+```bash
+# 1. 구독 신청 (202, 비동기)
+curl -s -H 'X-Member-Id: member-1' -H 'Content-Type: application/json' \
+     -d '{"planId":"PLAN-SUV","months":6}' localhost:8080/api/subscriptions
+# → {"subscriptionId":"<SID>","status":"REQUESTED"}
+
+# 2. 조회 두 번: 첫 번째 X-Cache: MISS(MongoDB 조회 모델), 두 번째 HIT(Redis)
+curl -i localhost:8080/api/subscriptions/<SID>
+
+# 3. 결제 완료, 차량 배정 이벤트 → ACTIVE, 이용 기간 시작
+scripts/publish-event.sh PaymentCompleted <SID>
+scripts/publish-event.sh VehicleAssigned <SID>
+
+# 4. 해지 (본인만 가능, 다른 X-Member-Id는 409)
+curl -X POST -H 'X-Member-Id: member-1' localhost:8080/api/subscriptions/<SID>/terminate
+
+# 보상 흐름: 결제 실패 → CANCELLED
+scripts/publish-event.sh PaymentFailed <SID>
+```
+
+구독 서비스 내부 흐름
+
+1. `POST /api/subscriptions` → `Subscription.request()`가 규칙(최소 기간)을 검사하고 `SubscriptionRequested` 도메인 이벤트를 쌓음
+2. 애그리거트 저장과 `outbox` 기록이 한 MongoDB 트랜잭션으로 커밋 (Transactional Outbox)
+3. `OutboxRelay`가 0.5초마다 미발행 메시지를 `subscription.events`로 발행
+4. `ProjectionEventListener`가 이벤트를 받아 `subscription_views`(조회 모델)를 갱신하고 Redis 캐시를 비움
+5. 결제, 차량 이벤트는 `SagaEventListener` → `SubscriptionSagaUseCase`로 들어와 상태를 진행. `processed_events`로 중복 수신을 무시 (멱등 소비자)
+
+테스트: `./gradlew :subscription-service:test` (도메인 단위 테스트, 메모리 가짜 포트를 쓴 유스케이스 테스트, ArchUnit 의존 방향 테스트)
 
 종료: `docker compose down` (데이터까지 지우려면 `docker compose down -v`)
 
@@ -85,5 +119,5 @@ docker compose up -d mongodb redis kafka discovery-server
 
 - [x] 1단계: 도메인, 아키텍처 설계
 - [x] 2단계: 멀티모듈 골격, Docker Compose 인프라
-- [ ] 3단계: 구독 서비스 (DDD 애그리거트, CQRS, Outbox, Redis 캐시)
+- [x] 3단계: 구독 서비스 (DDD 애그리거트, CQRS, Outbox, Redis 캐시)
 - [ ] 4단계: 결제, 차량 서비스 연동 (Saga), 데모 시나리오
