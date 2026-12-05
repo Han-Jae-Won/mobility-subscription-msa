@@ -10,3 +10,20 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
+
+// 개발자 가이드(/guide)의 "실제 코드 보기"용: 다른 모듈의 소스를 정적 리소스로 같이 묶는다.
+// 빌드할 때마다 복사하므로 가이드가 보여주는 코드는 항상 현재 코드와 같다.
+def guideSources = ['common-events', 'discovery-server', 'api-gateway', 'subscription-service',
+                    'payment-service', 'vehicle-service', 'member-service', 'event-monitor']
+processResources {
+    guideSources.each { module ->
+        from(rootProject.file(module)) {
+            include 'build.gradle', 'src/main/java/**', 'src/main/resources/*.yml', 'src/test/java/**'
+            into "static/guide-src/${module}"
+        }
+    }
+    from(rootProject.projectDir) {
+        include 'settings.gradle', 'build.gradle', 'Dockerfile', 'docker-compose.yml'
+        into 'static/guide-src'
+    }
+}

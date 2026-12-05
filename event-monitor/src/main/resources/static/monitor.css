@@ -35,6 +35,11 @@ button { font: inherit; cursor: pointer; }
 .topbar .sub { color: var(--quiet); font-size: 12px; }
 .legend { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .chip-sample { padding: 3px 8px; border-radius: 999px; font-size: 11.5px; border: 1px solid; }
+.guide-link {
+  padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; text-decoration: none;
+  color: var(--panel); background: var(--ink);
+}
+.guide-link:hover { background: var(--sub); }
 .conn { padding: 3px 8px; border-radius: 999px; font-size: 11.5px; }
 .conn.on { background: var(--pay-bg); color: var(--pay); }
 .conn.off { background: var(--bad-bg); color: var(--bad); }
