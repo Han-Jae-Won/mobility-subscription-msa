@@ -1,4 +1,4 @@
-// 개발자 가이드 화면: 코드 블록 하이라이트, 복사, "실제 코드" 뷰어, 전체 소스 탐색
+// 개발자 가이드(/guide)와 아키텍처(/architecture) 화면: 코드 블록 하이라이트, 복사, "실제 코드" 뷰어, 전체 소스 탐색
 (() => {
   const SRC = '/guide-src/';
 
@@ -203,9 +203,12 @@
     }
   }
 
-  fetch('/api/guide/files')
-    .then(r => r.json())
-    .then(list => { files = list; renderTree(); })
-    .catch(() => (tree.textContent = '파일 목록을 불러오지 못했습니다.'));
-  filter.addEventListener('input', renderTree);
+  // 아키텍처 페이지(/architecture)도 이 스크립트를 쓰며, 거기에는 소스 탐색이 없다.
+  if (tree) {
+    fetch('/api/guide/files')
+      .then(r => r.json())
+      .then(list => { files = list; renderTree(); })
+      .catch(() => (tree.textContent = '파일 목록을 불러오지 못했습니다.'));
+    filter.addEventListener('input', renderTree);
+  }
 })();
