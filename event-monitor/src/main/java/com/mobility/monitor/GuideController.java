@@ -38,6 +38,12 @@ class GuideController {
         return "forward:/guide.html";
     }
 
+    /** 아키텍처 설명서 (AA 관점). 실제 코드 링크는 가이드와 같은 guide-src 를 쓴다. */
+    @GetMapping({"/architecture", "/architecture/"})
+    String architecture() {
+        return "forward:/architecture.html";
+    }
+
     /** 가이드에 묶인 소스 파일 목록 (경로는 저장소 루트 기준). */
     @GetMapping("/api/guide/files")
     @ResponseBody

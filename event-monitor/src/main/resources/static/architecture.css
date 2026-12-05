@@ -1,0 +1,121 @@
+/* 아키텍처 페이지 전용 스타일. 기본 레이아웃, 표, 코드 뷰어는 guide.css를 그대로 쓴다. */
+:root {
+  --bad: #c43d3d;
+  --bad-bg: #fdecec;
+  --mem: #6b7280;
+  --mem-bg: #f1f2f4;
+  --infra: #475569;
+  --infra-bg: #eef2f6;
+}
+
+.lead { font-size: 14.5px; }
+.content section > p:first-of-type { margin-top: 0; }
+
+/* 요약 카드 */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+.card {
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; background: var(--panel);
+  border-top: 3px solid var(--sub);
+}
+.card b { display: block; margin-bottom: 4px; }
+.card p { margin: 0; font-size: 13px; color: var(--quiet); }
+.card.pay { border-top-color: var(--pay); }
+.card.veh { border-top-color: var(--veh); }
+.card.bad { border-top-color: var(--bad); }
+.card.infra { border-top-color: var(--infra); }
+
+/* 다이어그램 */
+figure.diagram {
+  margin: 14px 0 18px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: #fbfcfd; padding: 12px; overflow-x: auto;
+}
+figure.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figure.diagram figcaption { font-size: 12.5px; color: var(--quiet); margin-top: 8px; }
+
+svg text { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; fill: var(--ink); }
+svg .t-title { font-size: 14px; font-weight: 700; }
+svg .t-body { font-size: 12px; }
+svg .t-small { font-size: 11px; fill: var(--quiet); }
+svg .t-mono { font-family: "JetBrains Mono", "D2Coding", Consolas, monospace; font-size: 11.5px; }
+svg .t-label { font-size: 11.5px; font-weight: 600; }
+svg .t-white { fill: #fff; }
+
+svg .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+svg .box.sub { fill: var(--sub-bg); stroke: var(--sub); }
+svg .box.pay { fill: var(--pay-bg); stroke: var(--pay); }
+svg .box.veh { fill: var(--veh-bg); stroke: var(--veh); }
+svg .box.mem { fill: var(--mem-bg); stroke: var(--mem); }
+svg .box.infra { fill: var(--infra-bg); stroke: var(--infra); }
+svg .box.bad { fill: var(--bad-bg); stroke: var(--bad); }
+svg .box.dark { fill: var(--ink); stroke: var(--ink); }
+svg .box.dashed { stroke-dasharray: 5 4; }
+svg .chip { fill: #fff; stroke: var(--line); }
+
+svg .ln { stroke: #8a94a6; stroke-width: 1.4; fill: none; }
+svg .ln.sub { stroke: var(--sub); }
+svg .ln.pay { stroke: var(--pay); }
+svg .ln.veh { stroke: var(--veh); }
+svg .ln.bad { stroke: var(--bad); }
+svg .ln.dash { stroke-dasharray: 5 4; }
+svg .ln.thick { stroke-width: 2.2; }
+svg .head { fill: #8a94a6; }
+svg .head.sub { fill: var(--sub); }
+svg .head.pay { fill: var(--pay); }
+svg .head.veh { fill: var(--veh); }
+svg .head.bad { fill: var(--bad); }
+
+/* Saga 탭 */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.tabs button {
+  border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 4px 14px; font-size: 13px;
+}
+.tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tab-desc { margin: 10px 0 0; font-size: 13px; }
+
+/* 결정 기록 (ADR) */
+.adr { border: 1px solid var(--line); border-radius: var(--radius); margin: 12px 0; overflow: hidden; }
+.adr > summary {
+  cursor: pointer; padding: 10px 14px; background: var(--bg); font-weight: 600; list-style: none;
+  display: flex; gap: 10px; align-items: baseline;
+}
+.adr > summary::-webkit-details-marker { display: none; }
+.adr > summary::before { content: "▸"; color: var(--quiet); }
+.adr[open] > summary::before { content: "▾"; }
+.adr > summary .id { color: var(--sub); font-family: "JetBrains Mono", Consolas, monospace; font-size: 12.5px; }
+.adr > summary .pick { margin-left: auto; font-weight: 500; font-size: 12.5px; color: var(--quiet); }
+.adr .body { padding: 4px 16px 12px; }
+.adr dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 14px; margin: 10px 0; font-size: 13px; }
+.adr dt { font-weight: 600; color: var(--quiet); }
+.adr dd { margin: 0; }
+
+/* 표 안의 강조 */
+.ok { color: var(--pay); font-weight: 600; }
+.warn { color: var(--veh); font-weight: 600; }
+.no { color: var(--bad); font-weight: 600; }
+.pill {
+  display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; border: 1px solid;
+  white-space: nowrap;
+}
+.pill.sub { color: var(--sub); background: var(--sub-bg); }
+.pill.pay { color: var(--pay); background: var(--pay-bg); }
+.pill.veh { color: var(--veh); background: var(--veh-bg); }
+.pill.bad { color: var(--bad); background: var(--bad-bg); }
+.pill.mem { color: var(--mem); background: var(--mem-bg); }
+
+.qa dt { font-weight: 700; margin-top: 14px; }
+.qa dd { margin: 4px 0 0 0; padding-left: 14px; border-left: 3px solid var(--line); }
+
+.roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.roadmap .card ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+.roadmap .card li { margin: 2px 0; }
+
+@media (max-width: 1100px) {
+  .roadmap { grid-template-columns: 1fr; }
+}
+
+@media print {
+  .topbar, .toc, .viewer { display: none !important; }
+  .layout { display: block; padding: 0; }
+  .content section { break-inside: avoid; border: none; }
+  .adr:not([open]) > .body { display: block; }
+}
